@@ -1,0 +1,42 @@
+
+#testimonials{
+	margin-top:36px;
+	background:#F9F9F9;
+    float: right;
+    width: 275px;
+	padding-right:10px;
+	margin-right:12px;
+    text-align: left;
+	-moz-border-radius: 5px;
+	-khtml-border-radius: 5px;
+	-webkit-border-radius: 5px;
+	border-radius: 5px;
+	border:1px solid #CCCCCC;
+  height: 350px;
+   /* background: url(../images/nhay_t.png) no-repeat 0 20px;*/
+}
+
+#testimonials .moduletable_testimonials{
+	
+    display: table;
+	padding-left:5px;
+	padding-top:5px;
+	width:250px;
+	margin-right:20px;
+	
+}
+    #testimonials ul li{
+        width: 260px;
+        display:inline;
+        text-align: left;
+        padding: 0px 0px 5px 0px;}
+        #testimonials .nhay_b{
+            width: 33px;
+            height: 25px;
+            position:absolute;
+            bottom:15px;
+            right: 10px;
+         /*background: url(../images/nhay_b.png) no-repeat left bottom;*/ }
+         .readmore{position: relative}
+         .mod-articles-category-introtext{font-style:italic;}
+         #testimonials ul li img{width:268px}
