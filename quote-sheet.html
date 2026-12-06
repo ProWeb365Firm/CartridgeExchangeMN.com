@@ -114,8 +114,8 @@ jQuery.extend(Drupal.settings, {"basePath":"\/","pathPrefix":"","ajaxPageState":
 
     
   <div class="content">
-    <form method="post" id="dynamic-employment-form" accept-charset="UTF-8" action="send.php">
-<input type="hidden" name="_form" value="quote"><input type="hidden" name="_return" value="quote-sheet"><div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="website_url" tabindex="-1" autocomplete="off"></div><div><div id="sheet-contact"><div class="form-item form-type-textfield form-item-contact">
+    <form method="post" id="dynamic-employment-form" accept-charset="UTF-8" action="https://forms.cartridgeexchangemn.com/send.php" novalidate>
+<input type="hidden" name="_form" value="quote"><input type="hidden" name="_return" value="quote-sheet"><input type="hidden" name="_back" value="/quote-sheet"><div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><input type="text" name="website_url" value="" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other"></div><div><div id="sheet-contact"><div class="form-item form-type-textfield form-item-contact">
   <label for="edit-contact">contact <span class="form-required" title="This field is required.">*</span></label>
  <input type="text" id="edit-contact" name="contact" value="" size="60" maxlength="128" class="form-text required" />
 </div>
@@ -339,7 +339,7 @@ jQuery.extend(Drupal.settings, {"basePath":"\/","pathPrefix":"","ajaxPageState":
 </div>
 </div>
 </div>
-</div><div style="clear:both"></div><div style="padding:5px"><input type="submit" id="edit-submit" name="op" value="Submit" class="form-submit" /></div><style>div.error{display:none}</style></div></form>  </div>
+</div><div style="clear:both"></div><div style="padding:5px"><div class="cf-turnstile" data-sitekey="0x4AAAAAAF3nwn6YnOm37mYa" style="margin:8px 0"></div></div><div style="padding:5px"><input type="submit" id="edit-submit" name="op" value="Submit" class="form-submit" /></div><style>div.error{display:none}</style></div></form>  </div>
 </div>
   </div>
         
@@ -395,6 +395,81 @@ jQuery.extend(Drupal.settings, {"basePath":"\/","pathPrefix":"","ajaxPageState":
   ga('send', 'pageview');
 
 </script>
-<script id="ce-sent-msg">(function(){var m=location.search.match(/[?&]sent=(\d)/);if(!m)return;var f=document.querySelector('form input[name="_form"]');if(!f)return;f=f.form;var ok=m[1]==='1';var d=document.createElement('div');d.className='messages '+(ok?'status':'error');d.setAttribute('role','status');d.textContent=ok?'Your message has been sent. Thank you!':'Sorry, your message could not be sent. Please check the required fields and try again.';f.parentNode.insertBefore(d,f);d.scrollIntoView({block:'center'});})();</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script id="ce-form-js">
+(function () {
+  var form = document.getElementById('contact-site-form') || document.getElementById('dynamic-employment-form');
+  if (!form) return;
+  var isQuote = form.id === 'dynamic-employment-form';
+  var btn = form.querySelector('input[type="submit"]');
+  var btnText = btn ? btn.value : '';
+  var LABELS = {contact:'Contact', company:'Company', address:'Address', city:'City', state:'State', zip:'Zip', phone:'Phone', fax:'Fax', email:'Email', supplier:'Current Supplier(s)', learnus:'How did you learn about us'};
+  var OPTS = {oem:'OEM', compatible:'Compatible', both:'Both'};
+  var SKIP = {_form:1, _return:1, _back:1, website_url:1, op:1, 'cf-turnstile-response':1};
+
+  function say(msg, ok) {
+    var old = document.getElementById('ce-form-msg'); if (old) old.parentNode.removeChild(old);
+    var d = document.createElement('div');
+    d.id = 'ce-form-msg'; d.className = 'messages ' + (ok ? 'status' : 'error'); d.setAttribute('role', 'status');
+    d.style.display = 'block'; d.textContent = msg;
+    form.parentNode.insertBefore(d, form);
+    d.scrollIntoView({block: 'center'});
+  }
+  function val(n) { var e = form.elements[n]; return e && e.value ? e.value.trim() : ''; }
+  function labelFor(n) {
+    var m = n.match(/^(print|model|cartridge|option)(\d+)$/);
+    if (m) { return 'Item ' + m[2] + ' - ' + {print:'Print Manufacturer', model:'Model', cartridge:'Cartridge', option:'Type'}[m[1]]; }
+    if (LABELS[n]) return LABELS[n];
+    var el = form.elements[n]; var lb = el && el.id ? form.querySelector('label[for="' + el.id + '"]') : null;
+    return lb ? lb.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim() : n;
+  }
+  function addHidden(n, v) {
+    var i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; i.className = 'ce-generated';
+    form.appendChild(i);   // appended last, so it wins over any visible field with the same name
+  }
+
+  var sent = (location.search.match(/[?&]sent=(\d)/) || [])[1];
+  if (sent) {
+    say(sent === '1' ? 'Your message has been sent. Thank you!' : 'Sorry, your message could not be sent. Please check the required fields and try again.', sent === '1');
+  }
+
+  form.addEventListener('submit', function (e) {
+    var i, g = form.querySelectorAll('.ce-generated'); for (i = 0; i < g.length; i++) g[i].parentNode.removeChild(g[i]);
+    // required fields (the ones marked * on the page)
+    var req = form.querySelectorAll('input.required, textarea.required');
+    for (i = 0; i < req.length; i++) {
+      if (!req[i].value.trim()) { e.preventDefault(); say('Please fill in all required fields (marked *).', false); req[i].focus(); return; }
+    }
+    var mail = isQuote ? val('email') : val('mail');
+    if ((!isQuote || mail) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { e.preventDefault(); say('Please enter a valid email address.', false); return; }
+    var ts = form.elements['cf-turnstile-response'];
+    if (ts && !ts.value) { e.preventDefault(); say('Please wait for the security check to finish, then press send again.', false); return; }
+
+    // Autofill protection: a real visitor pressed send, so empty the hidden spam-trap field.
+    if (form.elements.website_url) form.elements.website_url.value = '';
+
+    // Map this page's fields to the ones our form handler reads: name, email, phone, message.
+    var parts = [];
+    if (isQuote) {
+      addHidden('name', val('contact'));
+      Array.prototype.forEach.call(form.elements, function (el) {
+        var n = el.name; if (!n || SKIP[n] || el.className.indexOf('ce-generated') > -1 || el.type === 'submit') return;
+        if (el.type === 'radio' && !el.checked) return;
+        var v = el.value.trim(); if (!v) return;
+        if (el.type === 'radio') v = OPTS[v] || v;
+        parts.push(labelFor(n) + ': ' + v);
+      });
+      addHidden('message', 'Quote sheet request\n\n' + parts.join('\n'));
+    } else {
+      addHidden('email', mail);
+      var subj = val('subject');
+      addHidden('message', 'Subject: ' + subj + '\n\n' + val('message'));
+    }
+    if (btn) { btn.value = 'Sending\u2026'; btn.disabled = true; }
+  });
+  // Back button after a send: make the form usable again.
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted && btn) { btn.value = btnText; btn.disabled = false; } });
+})();
+</script>
 </body>
 </html>
