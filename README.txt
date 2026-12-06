@@ -17,9 +17,15 @@ This needs an Apache or LiteSpeed server with .htaccess (mod_rewrite) enabled.
 
 Forms
 -----
-The contact form (home page and /contact) and the quote sheet now post to send.php (needs PHP).
-Both email Karla@CartridgeExchangeMN.com; change $to in send.php to use another address.
-The image CAPTCHA only worked inside Drupal, so a hidden honeypot field replaces it.
+The site is static HTML on Cloudflare Workers (GitHub Actions deploys main). It cannot run PHP.
+The contact form (home page and /contact) and the quote sheet (/quote-sheet) post to the ProWeb365
+lead handler at https://forms.cartridgeexchangemn.com/send.php (Enhance server node2).
+- Leads are saved and emailed by the handler; report: /leads (redirects to forms.cartridgeexchangemn.com/leads/).
+- Spam protection: Cloudflare Turnstile (site key in each form) + hidden honeypot field website_url.
+- The page script (id="ce-form-js") copies the existing fields into the ones the handler reads:
+  contact form: mail -> email, subject + message -> message; quote sheet: contact -> name,
+  every filled field -> message as "Label: value". Visible fields are unchanged.
+- Recipient address and SMTP settings live only in private/config.php on the server.
 
 Notes
 -----
