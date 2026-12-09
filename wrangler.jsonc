@@ -1,0 +1,7 @@
+{
+  // Live deploys run "wrangler deploy --name cartridgeexchangemn-com --assets ." from .github/workflows/deploy.yml.
+  // Keep the workers.dev and preview URLs off so a deploy never re-enables them.
+  "name": "cartridgeexchangemn-com",
+  "workers_dev": false,
+  "preview_urls": false
+}
