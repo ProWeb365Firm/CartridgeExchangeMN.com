@@ -292,7 +292,7 @@ test("pages point both forms at /api/contact and keep every field", async () => 
   for (const [file, names] of Object.entries(pages)) {
     const html = await fs.readFile(new URL("../" + file, import.meta.url), "utf8");
     assert.ok(html.includes('action="/api/contact"'), file);
-    assert.ok(!html.includes("forms.cartridgeexchangemn.com/send.php"), file);
+    assert.ok(!html.includes("send.php"), file);
     assert.ok(html.includes('data-sitekey="0x4AAAAAAF3nwn6YnOm37mYa"'), file);
     for (const n of names) assert.ok(html.includes('name="' + n + '"'), file + " " + n);
   }
