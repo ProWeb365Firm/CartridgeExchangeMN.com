@@ -18,14 +18,19 @@ This needs an Apache or LiteSpeed server with .htaccess (mod_rewrite) enabled.
 Forms
 -----
 The site is static HTML on Cloudflare Workers (GitHub Actions deploys main). It cannot run PHP.
-The contact form (home page and /contact) and the quote sheet (/quote-sheet) post to the ProWeb365
-lead handler at https://forms.cartridgeexchangemn.com/send.php (Enhance server node2).
-- Leads are saved and emailed by the handler; report: /leads (redirects to forms.cartridgeexchangemn.com/leads/).
-- Spam protection: Cloudflare Turnstile (site key in each form) + hidden honeypot field website_url.
-- The page script (id="ce-form-js") copies the existing fields into the ones the handler reads:
-  contact form: mail -> email, subject + message -> message; quote sheet: contact -> name,
-  every filled field -> message as "Label: value". Visible fields are unchanged.
-- Recipient address and SMTP settings live only in private/config.php on the server.
+The contact form (home page and /contact) and the quote sheet (/quote-sheet) post to this site's own
+Worker at /api/contact (worker/index.js). /api/quote accepts the quote sheet too.
+- The Worker checks the Origin, the hidden honeypot field website_url and the Cloudflare Turnstile
+  token (Worker secret TURNSTILE_SECRET), then emails the lead with Cloudflare Email Sending.
+- Leads are sent from "CartridgeExchangeMN Website <leads@cartridgeexchangemn.com>" to LEAD_TO
+  (wrangler.jsonc: Karla@CartridgeExchangeMN.com). Reply-to is the visitor's email address.
+- Subjects: "New contact form message from cartridgeexchangemn.com - <name> - <subject>" and
+  "New quote sheet request from cartridgeexchangemn.com - <contact> (<company>)".
+- Every field of both forms is listed in the email under its page label. The extra hidden copies the
+  page script adds (email/message on the contact form, name/message on the quote sheet) are skipped.
+- A normal form post is sent back to the page with ?sent=1 (success) or ?sent=0 (error), as before.
+- Leads are sent by email only; they are no longer saved in the node2 leads database.
+- Tests: node --test tests/contact.test.mjs
 
 Notes
 -----

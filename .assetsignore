@@ -7,3 +7,10 @@ wrangler.jsonc
 node_modules
 .wrangler
 *.php
+wrangler.staging.jsonc
+worker
+tests
+.dev.vars
+.dev.vars.*
+.env
+.env.*
