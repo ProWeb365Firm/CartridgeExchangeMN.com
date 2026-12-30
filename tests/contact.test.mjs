@@ -129,7 +129,7 @@ async function submit(fields, options = {}) {
   return { response, status: response.status, data, location: response.headers.get("Location") };
 }
 
-test("wrangler configs: worker, assets, EMAIL binding, LEAD_TO Karla, keep_vars", () => {
+test("wrangler configs: worker, assets, EMAIL binding, LEAD_TO Gmail for testing, keep_vars", () => {
   for (const c of [config, staging]) {
     assert.equal(c.main, "worker/index.js");
     assert.equal(c.assets.binding, "ASSETS");
@@ -138,12 +138,12 @@ test("wrangler configs: worker, assets, EMAIL binding, LEAD_TO Karla, keep_vars"
     assert.equal(c.keep_vars, true);
   }
   assert.equal(config.name, "cartridgeexchangemn-com");
-  assert.equal(config.vars.LEAD_TO, "Karla@CartridgeExchangeMN.com");
+  assert.equal(config.vars.LEAD_TO, "windel.bangahon.wb@gmail.com");
   assert.equal(config.workers_dev, false);
   assert.equal(config.preview_urls, false);
 });
 
-test("contact form: sends every field, from leads@, reply-to visitor, to Karla", async () => {
+test("contact form: sends every field, from leads@, reply-to visitor, to Gmail for testing", async () => {
   const r = await submit(contactFields({ message: ["Hello,\nDo you have HP 26A?", "Subject: Toner question\n\nHello,\nDo you have HP 26A?"] }));
   assert.equal(r.status, 303);
   assert.equal(r.location, "/contact?sent=1");
@@ -152,7 +152,7 @@ test("contact form: sends every field, from leads@, reply-to visitor, to Karla",
   assert.equal(sent.length, 1);
   const m = sent[0];
   assert.deepEqual(m.from, { name: "CartridgeExchangeMN Website", email: "leads@cartridgeexchangemn.com" });
-  assert.equal(m.to, "Karla@CartridgeExchangeMN.com");
+  assert.equal(m.to, "windel.bangahon.wb@gmail.com");
   assert.equal(m.replyTo, "jane@example.com");
   assert.equal(m.subject, "New contact form message from cartridgeexchangemn.com - Jane Doe - Toner question");
   for (const s of ["Your name: Jane Doe", "Your e-mail address: jane@example.com", "Subject: Toner question", "Message: Hello,\nDo you have HP 26A?"]) {
@@ -175,7 +175,7 @@ test("quote sheet: sends every field with labels, reply-to the quote email", asy
   assert.equal(r.location, "/quote-sheet?sent=1");
   assert.equal(sent.length, 1);
   const m = sent[0];
-  assert.equal(m.to, "Karla@CartridgeExchangeMN.com");
+  assert.equal(m.to, "windel.bangahon.wb@gmail.com");
   assert.equal(m.replyTo, "john@example.com");
   assert.equal(m.subject, "New quote sheet request from cartridgeexchangemn.com - John Smith (Smith Co)");
   for (const s of ["Contact: John Smith", "Company: Smith Co", "Address: 1 Main St", "City: Minneapolis", "State: MN",
